@@ -700,7 +700,9 @@
 }
 
 .splash-hero.visible .splash-letter {
-  animation: splashLetterIn 0.45s ease forwards;
+  /* BUILD 100: much faster (whole line in well under a second) so the
+     letters never hide the welcome text. */
+  animation: splashLetterIn 0.25s ease-out forwards;
 }
 
 @keyframes splashLetterIn {
@@ -726,7 +728,7 @@
   color: transparent;
 }
 .gate-heading-in .gate-letter {
-  animation: gateLetterIn 0.5s ease forwards;
+  animation: gateLetterIn 0.3s ease-out forwards;
 }
 @keyframes gateLetterIn {
   from { opacity: 0; transform: scale(0.5); filter: blur(6px); }
@@ -1992,3 +1994,29 @@ svg {
   border-radius: 0.5rem;
 }
 .skip-content:focus { transform: none; }
+
+/* BUILD 100: splash secondary button contrast — white text sat on a pale
+   see-through fill over a bright photo. A darker glass keeps the text
+   readable (>= 4.5:1) on any part of the photo. */
+.splash-secondary-btn {
+  background: rgba(6, 10, 8, 0.62);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+}
+.splash-secondary-btn:hover { background: rgba(6, 10, 8, 0.75); }
+.splash-info-pill { background: rgba(6, 10, 8, 0.55); }
+.splash-feature-desc { font-size: 12px; color: rgba(255,255,255,0.9); }
+
+/* BUILD 100: phone — the floating bottom dock covered the last content
+   on every page. Reserve room for it below the page content. */
+@media (max-width: 1023px) {
+  #main-content { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+}
+
+/* BUILD 100: on phones the splash text sits over the brightest part of the
+   photo (sky), so darken the upper half for readable white text. */
+@media (max-width: 640px) {
+  .splash-overlay {
+    background:
+      linear-gradient(180deg, rgba(6, 10, 8, 0.78) 0%, rgba(6, 10, 8, 0.62) 55%, rgba(6, 10, 8, 0.25) 100%);
+  }
+}

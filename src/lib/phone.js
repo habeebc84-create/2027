@@ -38,3 +38,10 @@ export function waHref(raw, message) {
     const q = message ? `?text=${encodeURIComponent(message)}` : '';
     return `https://wa.me/${intl}${q}`;
 }
+/** BUILD 100: one display format everywhere, e.g. '+91 79894 94779'. */
+export function displayPhone(raw) {
+    const n = nationalDigits(raw);
+    if (n.length !== 10)
+        return raw || '';
+    return `+91 ${n.slice(0, 5)} ${n.slice(5)}`;
+}

@@ -27,6 +27,8 @@ const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 const adminFallback = _jsx("div", { role: "status", style: { minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#DDE3E8', fontWeight: 700 }, children: "Loading admin portal\u2026" });
 const withAdminSuspense = (el) => _jsx(Suspense, { fallback: adminFallback, children: el });
 import Terms from './pages/Terms';
+import Privacy from './pages/Privacy';
+import NotFound from './pages/NotFound';
 import WelcomeGate from './pages/WelcomeGate';
 import Splash from './components/Splash';
 import LaunchingSoon from './components/LaunchingSoon';
@@ -52,9 +54,15 @@ function getPageFromPath(path, isAdmin) {
     const routeMap = {
         '/': 'home', '/splash': 'splash', '/products': 'products', '/services': 'services',
         '/gallery': 'gallery', '/contact': 'contact',
-        '/checkout': 'checkout', '/terms': 'terms', '/track-order': 'order-tracking',
+        '/checkout': 'checkout', '/terms': 'terms', '/privacy': 'privacy', '/track-order': 'order-tracking',
+        // setPage('product-detail') / ('order-success') without an id leave a bare path; reloads land somewhere sensible.
+        '/product': 'products', '/order-success': 'home',
     };
-    return { page: routeMap[clean] || routeMap[path] || 'home' };
+    // BUILD 100: unknown paths (/about, /offers, /cart, typos) get a real
+    // 404 page instead of silently showing the splash / home screen.
+    if (clean === '' || clean === '/index.html')
+        return { page: 'home' };
+    return { page: routeMap[clean] || routeMap[path] || 'not-found' };
 }
 // QR scans and shared invoice links (/track-order/<id>, /order-success/<id>,
 // legacy ?track=<id>) must open the order page immediately — never gated
@@ -79,7 +87,10 @@ function isOrderDeepLink() {
     if (/^\/(track-order|order-success|product)\/.+/.test(window.location.pathname))
         return true;
     const clean = window.location.pathname.replace(/\/+$/, '');
-    return ['/products', '/services', '/gallery', '/contact', '/checkout', '/terms', '/track-order'].includes(clean);
+    if (['/product', '/products', '/services', '/gallery', '/contact', '/checkout', '/terms', '/privacy', '/track-order'].includes(clean))
+        return true;
+    // An unknown path shows the 404 page directly (not the splash).
+    return clean !== '' && clean !== '/splash' && clean !== '/manage-portal-9f3a' && getPageFromPath(window.location.pathname, false).page === 'not-found';
 }
 // If anything in the app content throws, React would otherwise unmount
 // the whole app and leave only the page background (a blank gradient)
@@ -98,7 +109,7 @@ class PageErrorBoundary extends React.Component {
     }
 }
 function AppContent() {
-    const { currentPage, splashDismissed, isAdmin, setPage, setSelectedProductId, trackingOrderId, dismissSplash, launchingSoon, setLaunchingSoon, launchDateTime, maintenanceMode, setMaintenanceMode, maintenanceMessage, cloudSynced } = useApp();
+    const { currentPage, splashDismissed, isAdmin, setPage, setSelectedProductId, setProductCategoryFilter, trackingOrderId, dismissSplash, launchingSoon, setLaunchingSoon, launchDateTime, maintenanceMode, setMaintenanceMode, maintenanceMessage, cloudSynced } = useApp();
     const [cartOpen, setCartOpen] = useState(false);
     const [globalError, setGlobalError] = useState(null);
     useEffect(() => {
@@ -120,23 +131,36 @@ function AppContent() {
     // its own title + canonical; private/order pages keep the home canonical
     // and are never listed in the sitemap.
     useEffect(() => {
-        const SITE = 'HSN CEMENT AND STEEL';
+        const SITE = 'HSN CEMENT & STEEL';
         const ORIGIN = 'https://hsncementandsteel-sigma.vercel.app';
         const titles = {
             home: SITE, splash: SITE, products: 'Products | ' + SITE, 'product-detail': 'Product | ' + SITE,
             services: 'Services | ' + SITE, gallery: 'Gallery | ' + SITE, contact: 'Contact | ' + SITE,
             checkout: 'Checkout | ' + SITE, terms: 'Terms & Conditions | ' + SITE,
+            privacy: 'Privacy Policy | ' + SITE, 'not-found': 'Page not found | ' + SITE,
             'order-tracking': 'Track Order | ' + SITE, 'order-success': 'Order Placed | ' + SITE,
             admin: 'Admin | ' + SITE, 'admin-login': 'Admin | ' + SITE,
         };
         document.title = titles[currentPage] || SITE;
-        const publicPaths = { products: '/products', services: '/services', gallery: '/gallery', contact: '/contact', terms: '/terms' };
+        const publicPaths = { products: '/products', services: '/services', gallery: '/gallery', contact: '/contact', terms: '/terms', privacy: '/privacy' };
         let href = ORIGIN + '/';
         if (publicPaths[currentPage]) href = ORIGIN + publicPaths[currentPage];
         else if (currentPage === 'product-detail' && /^\/product\/[^/]+\/?$/.test(window.location.pathname))
             href = ORIGIN + window.location.pathname.replace(/\/+$/, '');
         const link = document.querySelector('link[rel="canonical"]');
         if (link) link.setAttribute('href', href);
+        // BUILD 100: the SPA rewrite answers unknown URLs with 200, so the
+        // 404 view tells crawlers not to index it (soft-404 guard).
+        let robots = document.querySelector('meta[name="robots"][data-hsn-404]');
+        if (currentPage === 'not-found') {
+            if (!robots) {
+                robots = document.createElement('meta');
+                robots.setAttribute('name', 'robots');
+                robots.setAttribute('data-hsn-404', '1');
+                document.head.appendChild(robots);
+            }
+            robots.setAttribute('content', 'noindex');
+        } else if (robots) robots.remove();
     }, [currentPage]);
     const [successOrderId, setSuccessOrderId] = useState(null);
     useEffect(() => {
@@ -257,10 +281,10 @@ function AppContent() {
     const renderPage = () => {
         switch (currentPage) {
             case 'splash': return _jsx(Splash, {});
-            case 'welcome-gate': return _jsx(WelcomeGate, { onContinue: () => setPage('home'), onShopCategory: () => { setPage('products'); } });
+            case 'welcome-gate': return _jsx(WelcomeGate, { onContinue: () => setPage('home'), onNavigate: (page) => setPage(page), onShopCategory: (cat) => { setProductCategoryFilter(cat || 'All'); setPage('products'); }, onOpenProduct: (id) => { setSelectedProductId(id); setPage('product-detail'); window.history.replaceState({}, '', '/product/' + encodeURIComponent(id)); } });
             case 'home': return _jsx(Home, {});
             case 'products': return _jsx(Products, {});
-            case 'product-detail': return _jsx(ProductDetail, {});
+            case 'product-detail': return _jsx(ProductDetail, { onCartClick: () => setCartOpen(true) });
             case 'services': return _jsx(Services, {});
             case 'gallery': return _jsx(Gallery, {});
             case 'contact': return _jsx(Contact, {});
@@ -270,13 +294,15 @@ function AppContent() {
             case 'admin-login': return withAdminSuspense(_jsx(AdminLogin, {}));
             case 'admin': return withAdminSuspense(isAdmin ? _jsx(AdminDashboard, {}) : _jsx(AdminLogin, {}));
             case 'terms': return _jsx(Terms, {});
+            case 'privacy': return _jsx(Privacy, {});
+            case 'not-found': return _jsx(NotFound, {});
             default: return _jsx(Home, {});
         }
     };
     const hideNavPages = ['checkout', 'admin-login', 'admin', 'product-detail', 'order-success', 'welcome-gate', 'splash'];
     const showNav = !hideNavPages.includes(currentPage);
     const showTopBar = currentPage === 'home' || (isLaptop && showNav);
-    return (_jsx(PageErrorBoundary, { children: _jsxs("div", { className: "min-h-screen", children: [_jsx("a", { href: "#main-content", className: "skip-content", children: "Skip to main content" }), globalError && (_jsxs("div", { style: { position: 'fixed', top: 0, left: 0, right: 0, zIndex: 300, background: '#DDE3E8', color: '#060A08', padding: '10px 16px', fontSize: 13, display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-between' }, children: [_jsxs("span", { style: { wordBreak: 'break-word' }, children: ["Site error: ", globalError] }), _jsxs("span", { style: { display: 'flex', gap: 8, flexShrink: 0 }, children: [_jsx("button", { type: "button", onClick: () => window.location.reload(), style: { background: '#fff', color: '#060A08', fontWeight: 800, padding: '6px 12px', borderRadius: 8, border: 'none', cursor: 'pointer' }, children: "Reload" }), _jsx("button", { type: "button", onClick: () => setGlobalError(null), style: { background: 'transparent', color: '#060A08', fontWeight: 800, padding: '6px 12px', borderRadius: 8, border: '1px solid #060A08', cursor: 'pointer' }, children: "Dismiss" })] })] })), showTopBar && _jsx(Navbar, { onCartClick: () => setCartOpen(true) }), _jsx("main", { id: "main-content", tabIndex: -1, className: showTopBar ? 'pt-[92px]' : '', children: renderPage() }), showNav && currentPage !== 'home' && _jsx(Footer, {}), showNav && _jsx(FloatingButtons, { onCartClick: () => setCartOpen(true) }), showNav && !cartOpen && _jsx("div", { className: "lg:hidden", children: _jsx(ScrollAwareBottomNav, {}) }), _jsx(CartDrawer, { isOpen: cartOpen, onClose: () => setCartOpen(false), onProceedToCheckout: () => { setCartOpen(false); setPage('checkout'); } }), _jsx(ToastContainer, {}), !isAdmin && _jsx(NotificationPopup, {})] }) }));
+    return (_jsx(PageErrorBoundary, { children: _jsxs("div", { className: "min-h-screen", children: [_jsx("a", { href: "#main-content", className: "skip-content", children: "Skip to main content" }), globalError && (_jsxs("div", { style: { position: 'fixed', top: 0, left: 0, right: 0, zIndex: 300, background: '#DDE3E8', color: '#060A08', padding: '10px 16px', fontSize: 13, display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-between' }, children: [_jsxs("span", { style: { wordBreak: 'break-word' }, children: ["Site error: ", globalError] }), _jsxs("span", { style: { display: 'flex', gap: 8, flexShrink: 0 }, children: [_jsx("button", { type: "button", onClick: () => window.location.reload(), style: { background: '#fff', color: '#060A08', fontWeight: 800, padding: '6px 12px', borderRadius: 8, border: 'none', cursor: 'pointer' }, children: "Reload" }), _jsx("button", { type: "button", onClick: () => setGlobalError(null), style: { background: 'transparent', color: '#060A08', fontWeight: 800, padding: '6px 12px', borderRadius: 8, border: '1px solid #060A08', cursor: 'pointer' }, children: "Dismiss" })] })] })), showTopBar && _jsx(Navbar, { onCartClick: () => setCartOpen(true) }), _jsx("main", { id: "main-content", tabIndex: -1, className: showTopBar ? 'pt-[92px]' : '', children: renderPage() }), (showNav || currentPage === 'checkout') && _jsx(Footer, {}), showNav && _jsx(FloatingButtons, { onCartClick: () => setCartOpen(true) }), showNav && !cartOpen && _jsx("div", { className: "lg:hidden", children: _jsx(ScrollAwareBottomNav, {}) }), _jsx(CartDrawer, { isOpen: cartOpen, onClose: () => setCartOpen(false), onProceedToCheckout: () => { setCartOpen(false); setPage('checkout'); } }), _jsx(ToastContainer, {}), !isAdmin && _jsx(NotificationPopup, {})] }) }));
 }
 function ScrollAwareBottomNav() {
     // Apple-style bottom bar, shown on every screen size (phone, tablet

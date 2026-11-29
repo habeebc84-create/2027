@@ -28,7 +28,9 @@ import {
 
 const PAYMENT_MODES = ['Cash on Delivery', 'UPI on Delivery'];
 
-function validCustomer(c) {
+export function validCustomer(c, deliveryMethod) {
+  // BUILD 100: store pickup does not need a site address / landmark.
+  const pickup = deliveryMethod === 'pickup';
   const name = typeof c.name === 'string' ? c.name.trim() : '';
   const mobile = typeof c.mobile === 'string' ? c.mobile.trim() : '';
   const address = typeof c.address === 'string' ? c.address.trim() : '';
@@ -38,8 +40,8 @@ function validCustomer(c) {
   if (!/^[6-9]\d{9}$/.test(mobile)) {
     return 'Enter a valid 10-digit Indian mobile number.';
   }
-  if (!address || address.length > 500) return 'Please enter your delivery address.';
-  if (!landmark || landmark.length > 200) return 'Please enter a landmark.';
+  if ((!pickup && !address) || address.length > 500) return 'Please enter your delivery address.';
+  if ((!pickup && !landmark) || landmark.length > 200) return 'Please enter a landmark.';
   // BUILD 96: cap every free-text field so one order cannot store megabytes.
   for (const k of ['email', 'village', 'mandal']) {
     if (c[k] !== undefined && (typeof c[k] !== 'string' || c[k].length > 120)) {
@@ -62,7 +64,7 @@ export default async function handler(req, res) {
   }
   const body = readJsonBody(req);
   const customer = body.customer || {};
-  const customerError = validCustomer(customer);
+  const customerError = validCustomer(customer, body.deliveryMethod);
   if (customerError) return json(res, 400, { error: customerError });
 
   const paymentMode = typeof body.paymentMode === 'string' ? body.paymentMode : '';
@@ -130,11 +132,11 @@ export default async function handler(req, res) {
       name: customer.name.trim(),
       mobile: customer.mobile.trim(),
       email: typeof customer.email === 'string' ? customer.email.trim() : '',
-      address: customer.address.trim(),
+      address: typeof customer.address === 'string' ? customer.address.trim() : '',
       village: typeof customer.village === 'string' ? customer.village.trim() : '',
       mandal: typeof customer.mandal === 'string' ? customer.mandal.trim() : '',
       pincode: typeof customer.pincode === 'string' ? customer.pincode.trim() : '',
-      landmark: customer.landmark.trim(),
+      landmark: typeof customer.landmark === 'string' ? customer.landmark.trim() : '',
     },
     paymentMode,
     deliveryNote,

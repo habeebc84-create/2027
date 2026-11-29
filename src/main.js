@@ -32,7 +32,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
                    sit under it, and use the safe-area on the sides too so
                    the popup never touches a curved screen edge. */
                 'position:fixed;top:max(12px, env(safe-area-inset-top));left:50%;transform:translateX(-50%);' +
-                    'width:calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));max-width:640px;z-index:9999;' +
+                    'width:calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));max-width:640px;z-index:90;' +
                     'display:flex;align-items:center;gap:8px;flex-wrap:wrap;' +
                     'background:#DDE3E8;color:#060A08;border-radius:16px;' +
                     'padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,0.45);' +

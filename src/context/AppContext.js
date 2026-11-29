@@ -56,6 +56,10 @@ export function AppProvider({ children }) {
     const [currentPage, setCurrentPage] = useState('home');
     const [trackingOrderId, setTrackingOrderId] = useState(undefined);
     const [selectedProductId, setSelectedProductId] = useState(null);
+    // BUILD 100: category shortcuts (landing chooser, home, footer) used to
+    // open /products unfiltered. They now set this filter, which the
+    // Products page reads once on open.
+    const [productCategoryFilter, setProductCategoryFilter] = useState('All');
     const [splashDismissed, setSplashDismissed] = useState(false);
     // Launching-soon poster: ON by default (BUILD 63) so normal visitors see
     // only the poster until the admin removes it or launch day arrives.
@@ -528,8 +532,13 @@ export function AppProvider({ children }) {
             home: '/', splash: '/splash', 'welcome-gate': '/', products: '/products', 'product-detail': '/product',
             services: '/services', gallery: '/gallery',
             contact: '/contact', checkout: '/checkout', 'order-success': '/order-success', 'order-tracking': '/track-order',
-            terms: '/terms', 'admin-login': '/manage-portal-9f3a', admin: '/manage-portal-9f3a',
+            terms: '/terms', privacy: '/privacy', 'admin-login': '/manage-portal-9f3a', admin: '/manage-portal-9f3a',
         };
+        // BUILD 100: the 404 page keeps the wrong URL so the visitor sees what they opened.
+        if (page === 'not-found') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+        }
         // Deep-linkable pages keep their id in the URL (QR codes link to /track-order/<orderId>).
         const path = rm[page] + ((page === 'order-tracking' || page === 'order-success') && orderId ? `/${orderId}` : '');
         if (window.location.pathname !== path)
@@ -974,7 +983,7 @@ export function AppProvider({ children }) {
         showToast('Logged out');
     }, [showToast]);
     return (_jsx(AppContext.Provider, { value: {
-            currentPage, setPage, trackingOrderId, selectedProductId, setSelectedProductId,
+            currentPage, setPage, trackingOrderId, selectedProductId, setSelectedProductId, productCategoryFilter, setProductCategoryFilter,
             products, addProduct, updateProduct, deleteProduct, toggleProduct,
             categories, addCategory, updateCategory, deleteCategory, toggleCategory, brands,
             cart, addToCart, removeFromCart, updateCartQuantity, cartTotal, cartCount, clearCart,
