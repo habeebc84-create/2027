@@ -102,6 +102,57 @@ export async function requestAdminPasswordReset() {
         return 'Could not send the reset email. Check your connection and try again.';
     }
 }
+/**
+ * BUILD 98: sign in as admin with Google (Supabase Auth OAuth provider).
+ * The browser leaves for Google and comes back to /manage-portal-9f3a with
+ * a session. Only ADMIN_EMAIL is accepted: any other Google account is
+ * signed straight back out by AppContext, and the database policies
+ * (hsn_lockdown_build96.sql) already check the JWT email, so a stranger's
+ * Google session can never read or change anything.
+ * Setup (owner, one time): Supabase > Authentication > Providers > Google
+ * (Client ID + Client Secret from Google Cloud), and in Google Cloud the
+ * Authorized redirect URI https://jteynbnnxxtulphkxtlc.supabase.co/auth/v1/callback.
+ * Returns null when the redirect starts, or the real error message.
+ */
+export async function signInAdminWithGoogle() {
+    const client = getSupabaseClient();
+    if (!client)
+        return 'Supabase is not configured. Please try again later.';
+    try {
+        const { error } = await client.auth.signInWithOAuth({
+            provider: 'google',
+            options: {
+                redirectTo: `${window.location.origin}/manage-portal-9f3a`,
+                queryParams: { prompt: 'select_account', login_hint: ADMIN_EMAIL },
+            },
+        });
+        if (error)
+            return error.message;
+        return null;
+    }
+    catch {
+        return 'Google sign-in failed. Check your connection and try again.';
+    }
+}
+/**
+ * Error Google/Supabase sent back in the URL after a failed OAuth round
+ * trip (e.g. provider not enabled, sign-ups disabled). Reads both the query
+ * string and the hash, then removes it from the address bar. Never throws.
+ */
+export function takeOAuthErrorFromUrl() {
+    try {
+        const q = new URLSearchParams(window.location.search);
+        const h = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+        const msg = q.get('error_description') || h.get('error_description') || q.get('error') || h.get('error');
+        if (!msg)
+            return null;
+        window.history.replaceState({}, '', window.location.pathname);
+        return msg.replace(/\+/g, ' ');
+    }
+    catch {
+        return null;
+    }
+}
 /** Sign out the admin session. */
 export async function signOutAdmin() {
     const client = getSupabaseClient();

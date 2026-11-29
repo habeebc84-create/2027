@@ -936,10 +936,21 @@ export function AppProvider({ children }) {
             }
         });
         const client = getSupabaseClient();
-        const sub = client?.auth.onAuthStateChange((_event, session) => {
+        const sub = client?.auth.onAuthStateChange((event, session) => {
             if (cancelled)
                 return;
-            setIsAdmin(isAdminEmail(session?.user?.email));
+            const email = session?.user?.email;
+            // BUILD 98: a Google sign-in with any account other than the
+            // admin's is signed straight back out (no session is kept).
+            if (session && !isAdminEmail(email)) {
+                setIsAdmin(false);
+                void signOutAdmin();
+                showToast('Only the admin Google account can sign in here.', 'error');
+                return;
+            }
+            setIsAdmin(isAdminEmail(email));
+            if (event === 'SIGNED_IN' && isAdminEmail(email) && window.location.pathname === '/manage-portal-9f3a')
+                setPage('admin');
         });
         return () => {
             cancelled = true;
