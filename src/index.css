@@ -2121,3 +2121,368 @@ svg {
     transition: none !important;
   }
 }
+
+/* ============================================================
+   BUILD 104 — THREE-THEME SYSTEM
+   Obsidian Black (default) · Steel Frost · Champagne Luxury.
+   The theme sits on <html data-theme>, set before first paint by
+   /theme-init.js. Every surface already paints from the colour tokens,
+   so a theme is a token swap: page/ink tokens become the light ground,
+   ivory/silver become the dark reading inks, and the gold accent becomes
+   a deep steel (Steel Frost) or bronze (Champagne) that keeps AA
+   contrast on light grounds. The logo image itself never changes.
+   ============================================================ */
+html[data-theme="obsidian"] {
+  --color-ink: #08090B;
+  --color-ink-soft: #151619;
+  --color-charcoal: #151619;
+  --color-graphite: #151619;
+  /* #252830 lifted slightly so card hairlines stay visible on #151619 */
+  --color-gunmetal: color-mix(in srgb, #252830 72%, #7A7F8C);
+}
+
+html[data-theme="steel"] {
+  color-scheme: light;
+  --color-ink: #E5EFF5;
+  --color-ink-soft: #D9E7F0;
+  --color-charcoal: #F3F8FB;
+  --color-gunmetal: #A9C4D5;
+  --color-porcelain: #F8FBFD;
+  --color-graphite: #0E1A22;
+  --color-ivory: #0E1A22;
+  --color-silver-glass: #3D5260;
+  --color-logo-gold: #47606E;
+  --color-lime-bright: #3A505D;
+  --color-lime-deep: #2F4350;
+  --color-success: #3E5A68;
+  --color-glass: rgba(83, 105, 119, 0.08);
+  --color-glass-border: rgba(83, 105, 119, 0.24);
+  --theme-sheen: rgba(255, 255, 255, 0.55);
+  --theme-shadow: 0 18px 40px -26px rgba(39, 61, 76, 0.45);
+}
+
+html[data-theme="champagne"] {
+  color-scheme: light;
+  --color-ink: #F5EBE5;
+  --color-ink-soft: #EEDFD6;
+  --color-charcoal: #FCF7F3;
+  --color-gunmetal: #D4C0B3;
+  --color-porcelain: #FFFBF8;
+  --color-graphite: #2A201B;
+  --color-ivory: #2A201B;
+  --color-silver-glass: #5E5049;
+  --color-logo-gold: #7E5E4C;
+  --color-lime-bright: #6E5040;
+  --color-lime-deep: #5A4134;
+  --color-success: #5E5049;
+  --color-glass: rgba(154, 139, 130, 0.10);
+  --color-glass-border: rgba(154, 139, 130, 0.30);
+  --theme-sheen: rgba(255, 250, 246, 0.6);
+  --theme-shadow: 0 18px 40px -26px rgba(94, 70, 56, 0.40);
+}
+
+/* Light themes: the gold-on-dark body glow gives way to the mesh layer. */
+html[data-theme="steel"] body,
+html[data-theme="champagne"] body {
+  background-image: none;
+}
+html[data-theme="steel"] ::selection,
+html[data-theme="champagne"] ::selection { color: var(--color-charcoal); }
+
+/* Shadows tuned for light grounds (black drop shadows read as smudges). */
+html[data-theme="steel"] .shadow-md,
+html[data-theme="steel"] .shadow-lg,
+html[data-theme="steel"] .shadow-xl,
+html[data-theme="steel"] .shadow-2xl,
+html[data-theme="champagne"] .shadow-md,
+html[data-theme="champagne"] .shadow-lg,
+html[data-theme="champagne"] .shadow-xl,
+html[data-theme="champagne"] .shadow-2xl {
+  --tw-shadow-color: transparent;
+  box-shadow: var(--theme-shadow) !important;
+}
+html[data-theme="steel"] .navbar-pill,
+html[data-theme="champagne"] .navbar-pill {
+  box-shadow: var(--theme-shadow), inset 0 1px 0 var(--theme-sheen);
+}
+html[data-theme="steel"] .navbar-pill::after,
+html[data-theme="champagne"] .navbar-pill::after,
+html[data-theme="steel"] .dock-glass::after,
+html[data-theme="champagne"] .dock-glass::after {
+  background: linear-gradient(90deg, transparent, var(--color-lime) 50%, transparent);
+  opacity: 0.35;
+}
+/* Images keep their natural look; dark scrims over photos stay dark, so
+   text-white captions on product photos remain readable in every theme. */
+
+/* The splash gate is a photograph with dark scrims — it keeps the
+   Obsidian inks in every theme so its white headline stays readable. */
+html[data-theme="steel"] .splash-page,
+html[data-theme="champagne"] .splash-page {
+  --color-ink: #08090B;
+  --color-ink-soft: #151619;
+  --color-charcoal: #151619;
+  --color-gunmetal: #3A3D46;
+  --color-ivory: #F7F5F0;
+  --color-silver-glass: #D6D2CB;
+  --color-silver: #D6D2CB;
+  --color-logo-gold: #D4A458;
+  --color-lime: #D4A458;
+  --color-lime-bright: #E7BB79;
+  --color-purchase: #D4A458;
+  --color-purchase-hover: #E7BB79;
+  --color-obsidian: #08090B;
+  --color-on-purchase: #08090B;
+  color-scheme: dark;
+}
+
+/* Admin portal: the cement photograph belongs to Obsidian. In the light
+   themes the portal sits on the same ambient mesh with frosted panels. */
+html[data-theme="steel"] .admin-dashboard,
+html[data-theme="champagne"] .admin-dashboard,
+html[data-theme="steel"] .admin-login-bg,
+html[data-theme="champagne"] .admin-login-bg {
+  background-color: transparent;
+  background-image: none;
+}
+html[data-theme="steel"] .admin-login-root,
+html[data-theme="champagne"] .admin-login-root { background-color: transparent; }
+html[data-theme="steel"] .admin-cement-grain,
+html[data-theme="champagne"] .admin-cement-grain,
+html[data-theme="steel"] .admin-cement-seam,
+html[data-theme="champagne"] .admin-cement-seam { display: none; }
+html[data-theme="steel"] .admin-dashboard .bg-charcoal,
+html[data-theme="champagne"] .admin-dashboard .bg-charcoal,
+html[data-theme="steel"] .admin-login-card,
+html[data-theme="champagne"] .admin-login-card {
+  background-color: color-mix(in srgb, var(--color-charcoal) 86%, transparent);
+  border-color: var(--color-gunmetal);
+  box-shadow: var(--theme-shadow), inset 0 1px 0 var(--theme-sheen);
+}
+html[data-theme="steel"] .admin-nav-active,
+html[data-theme="champagne"] .admin-nav-active {
+  background-color: color-mix(in srgb, var(--color-lime) 12%, var(--color-charcoal));
+  border-color: color-mix(in srgb, var(--color-lime) 35%, var(--color-gunmetal));
+}
+html[data-theme="steel"] .admin-dashboard .border-gunmetal,
+html[data-theme="champagne"] .admin-dashboard .border-gunmetal { border-color: var(--color-gunmetal); }
+
+/* Footer (BUILD 101 light panel): tinted to each theme, edged so it does
+   not dissolve into a light page. Inks stay dark: AA in every theme. */
+html[data-theme="steel"] .hsn-footer { --hf-bg: #F8FBFD; --hf-line: #D3E2EC; --hf-muted: #46596A; --hf-ink: #0E1A22; }
+html[data-theme="champagne"] .hsn-footer { --hf-bg: #FFFBF8; --hf-line: #EADBD1; --hf-muted: #5E5049; --hf-ink: #2A201B; }
+html[data-theme="steel"] .hsn-footer-panel,
+html[data-theme="champagne"] .hsn-footer-panel {
+  border-color: var(--color-gunmetal);
+  box-shadow: 0 -20px 50px -40px rgba(30, 40, 50, 0.45);
+}
+
+/* ---------- Ambient mesh (Steel Frost + Champagne Luxury) ---------- */
+.hsn-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 600ms ease, visibility 0s linear 600ms;
+  contain: strict;
+}
+html[data-theme="steel"] .hsn-ambient,
+html[data-theme="champagne"] .hsn-ambient {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 600ms ease, visibility 0s;
+}
+/* Mesh = the reference cards Habeeb sent (30 Nov 2026): a soft diagonal
+   flow from a pale top-left, through the theme's mid tones, into a
+   near-black bottom-right corner. Three layers drift slowly so the light
+   breathes: the oversized diagonal base (22 s), a pale top-left wash
+   (19 s) and the dark corner (25 s). Transform/opacity only. Cards and
+   panels on top stay solid, so their text never sits on the dark corner. */
+.hsn-ambient-field {
+  position: absolute;
+  will-change: transform, opacity;
+  animation-play-state: paused;
+}
+html[data-theme="steel"] .hsn-ambient-field,
+html[data-theme="champagne"] .hsn-ambient-field { animation-play-state: running; }
+.hsn-ambient-a { inset: -12% -12% -12% -12%; animation: hsn-mesh-a 22s ease-in-out infinite alternate; }
+.hsn-ambient-b { top: -35vmax; left: -35vmax; width: 95vmax; height: 95vmax; border-radius: 50%; animation: hsn-mesh-b 19s ease-in-out infinite alternate; }
+.hsn-ambient-c { right: -20vmax; bottom: -20vmax; width: 36vmax; height: 36vmax; border-radius: 50%; animation: hsn-mesh-c 25s ease-in-out infinite alternate; }
+html[data-theme="steel"] .hsn-ambient-a {
+  background: linear-gradient(135deg, #E5EFF5 0%, #DCE9F1 30%, #CFE0EB 52%, #BCD4E3 72%, #A9C7D8 86%, #7F9AAA 93%, #536977 97%, #2A333B 100%);
+}
+html[data-theme="steel"] .hsn-ambient-b { background: radial-gradient(closest-side, rgba(242, 248, 251, 0.9), rgba(242, 248, 251, 0)); }
+html[data-theme="steel"] .hsn-ambient-c { background: radial-gradient(closest-side, rgba(10, 13, 17, 0.92) 0%, rgba(30, 40, 48, 0.55) 45%, rgba(83, 105, 119, 0) 100%); }
+html[data-theme="champagne"] .hsn-ambient-a {
+  background: linear-gradient(135deg, #F5EBE5 0%, #F2E5DD 30%, #ECD9CE 52%, #E5CBBE 72%, #DDBBAC 86%, #9A8B82 95%, #3A322E 100%);
+}
+html[data-theme="champagne"] .hsn-ambient-b { background: radial-gradient(closest-side, rgba(251, 245, 241, 0.9), rgba(251, 245, 241, 0)); }
+html[data-theme="champagne"] .hsn-ambient-c { background: radial-gradient(closest-side, rgba(10, 9, 9, 0.92) 0%, rgba(48, 40, 36, 0.55) 45%, rgba(154, 139, 130, 0) 100%); }
+@keyframes hsn-mesh-a {
+  from { transform: translate3d(-3%, -2%, 0) scale(1); }
+  to   { transform: translate3d(3%, 2.5%, 0) scale(1.04); }
+}
+@keyframes hsn-mesh-b {
+  0%   { transform: translate3d(0, 0, 0) scale(1); opacity: 0.85; }
+  50%  { transform: translate3d(6vw, 5vh, 0) scale(1.08); opacity: 1; }
+  100% { transform: translate3d(2vw, 9vh, 0) scale(0.96); opacity: 0.75; }
+}
+@keyframes hsn-mesh-c {
+  0%   { transform: translate3d(0, 0, 0) scale(1); opacity: 0.9; }
+  50%  { transform: translate3d(-4vw, -3vh, 0) scale(1.06); opacity: 1; }
+  100% { transform: translate3d(3vw, 2vh, 0) scale(0.94); opacity: 0.8; }
+}
+/* A faint brushed-metal reflection that drifts across once every 23 s. */
+.hsn-ambient-sheen {
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(115deg, transparent 38%, var(--theme-sheen, transparent) 50%, transparent 62%);
+  opacity: 0.35;
+  will-change: transform;
+  animation: hsn-sheen 23s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+html[data-theme="steel"] .hsn-ambient-sheen,
+html[data-theme="champagne"] .hsn-ambient-sheen { animation-play-state: running; }
+@keyframes hsn-sheen {
+  from { transform: translate3d(-18%, 0, 0); }
+  to   { transform: translate3d(18%, 0, 0); }
+}
+/* Static fine grain (inline SVG noise; no network, CSP img-src data: ok). */
+.hsn-ambient-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.3  0 0 0 0 0.3  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 160px 160px;
+}
+
+/* ---------- Theme change animation (600 ms) ---------- */
+/* View Transitions: a composited cross-fade of the whole page. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 600ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* Fallback browsers: a short colour ease on the main surfaces only. */
+html.theme-fade body,
+html.theme-fade .navbar-pill,
+html.theme-fade .hsn-footer-panel,
+html.theme-fade .bg-charcoal,
+html.theme-fade .bg-obsidian {
+  transition: background-color 600ms ease, color 600ms ease, border-color 600ms ease;
+}
+
+/* ---------- The switch ---------- */
+.hsn-ts {
+  --ts-w: 34px;
+  --ts-h: 30px;
+  --ts-pad: 3px;
+  position: relative;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--ts-w);
+  height: calc(var(--ts-h) + var(--ts-pad) * 2);
+  padding: var(--ts-pad);
+  border-radius: 12px;
+  /* recessed black casing: inner shadow + lit top edge + soft rim */
+  background: linear-gradient(180deg, #050607 0%, #101114 100%);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.85),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.07),
+    0 1px 0 rgba(255, 255, 255, 0.10),
+    0 0 0 1px rgba(0, 0, 0, 0.6);
+  isolation: isolate;
+  flex-shrink: 0;
+}
+/* the illuminated edge: a thin cool line along the top lip */
+.hsn-ts::before {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(214, 228, 238, 0.55), transparent);
+  pointer-events: none;
+}
+.hsn-ts-thumb {
+  position: absolute;
+  top: var(--ts-pad);
+  left: var(--ts-pad);
+  width: var(--ts-w);
+  height: var(--ts-h);
+  border-radius: 9px;
+  /* frosted metal */
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(135deg, #D9DEE3 0%, #A8B0B8 48%, #C9CFD5 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 1px rgba(40, 46, 54, 0.45),
+    0 2px 6px rgba(0, 0, 0, 0.55);
+  transform: translate3d(calc(var(--ts-i, 0) * var(--ts-w)), 0, 0);
+  /* spring: slight overshoot, settles in 360 ms */
+  transition: transform 360ms cubic-bezier(0.34, 1.45, 0.5, 1), background 360ms ease;
+  z-index: 0;
+}
+.hsn-ts[data-active="steel"] .hsn-ts-thumb {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(135deg, #E5EFF5 0%, #9FBFD1 52%, #BCD4E3 100%);
+}
+.hsn-ts[data-active="champagne"] .hsn-ts-thumb {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(135deg, #F5EBE5 0%, #D4C0B3 52%, #E9BAAB 100%);
+}
+.hsn-ts-option {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--ts-w);
+  height: var(--ts-h);
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #8D939B; /* idle pixels on black: 6.2:1 */
+  transition: color 300ms ease, transform 300ms ease;
+}
+.hsn-ts-option:hover { color: #D7DCE1; }
+.hsn-ts-option[aria-checked="true"] { color: #16191D; } /* on frosted metal: >8:1 */
+.hsn-ts-option:active .hsn-ts-icon { transform: scale(0.88); }
+.hsn-ts-icon { width: 14px; height: 14px; transition: transform 300ms cubic-bezier(0.34, 1.45, 0.5, 1); }
+.hsn-ts-option:focus-visible {
+  outline: 2px solid #9FBFD1;
+  outline-offset: 2px;
+}
+/* Phones: a hair smaller so brand + switch + cart fit at 360 px; each
+   option stays above the WCAG 2.2 24x24 px target minimum. */
+@media (max-width: 420px) {
+  .hsn-ts { --ts-w: 26px; --ts-h: 26px; --ts-pad: 2px; border-radius: 10px; }
+  .hsn-ts-thumb, .hsn-ts-option { border-radius: 8px; }
+  .hsn-ts-icon { width: 12px; height: 12px; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hsn-ambient-field,
+  .hsn-ambient-sheen { animation: none !important; }
+  .hsn-ambient { transition: none; }
+  .hsn-ts-thumb,
+  .hsn-ts-option,
+  .hsn-ts-icon { transition: none !important; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none !important; }
+}
+
+/* Light themes: the hero's own dark gradient/glow backdrop would sit as an
+   opaque block over the ambient mesh, so it steps aside there. */
+html[data-theme="steel"] .home-hero > .absolute.inset-0.z-0,
+html[data-theme="champagne"] .home-hero > .absolute.inset-0.z-0 { opacity: 0; }
