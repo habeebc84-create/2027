@@ -4,7 +4,7 @@ import { ArrowRight, Phone, Shield, Truck, ChevronRight, Eye, Package, TrendingU
 import { useApp } from '../context/AppContext';
 import ProductCard from '../components/ProductCard';
 import Reveal from '../components/Reveal';
-import VectorWordmark from '../components/VectorWordmark';
+// BUILD 102: closing animated HSNCEMENTANDSTEEL wordmark removed (Habeeb, 30 Nov 2026).
 import { telHref } from '../lib/phone';
 // Code-split: the burst is a decorative hero background and pulls in
 // three.js, so it loads as its own chunk after first paint instead of
@@ -60,24 +60,5 @@ export default function Home() {
                                                 WebkitBackdropFilter: 'blur(12px) saturate(150%)',
                                                 boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.3), 0 6px 14px -10px rgba(0,0,0,0.5)',
                                             }, children: _jsx(Icon, { className: "w-6 h-6 text-lime" }) }), _jsx("h4", { className: "text-sm font-bold text-ivory", children: svc.title }), _jsx("p", { className: "text-xs text-silver", children: svc.desc })] }) }, i));
-                        }) }), ] }), _jsx("h2", { className: "sr-only", children: "HSNCEMENTANDSTEEL" }), _jsx("section", { "aria-hidden": "true", className: "relative w-full", children: _jsx(Reveal, { className: "home-wordmark-reveal", children: _jsx(VectorWordmark, { text: "HSNCEMENTANDSTEEL", font: {
-                            // Oswald is the site's industrial display face (see the
-                            // .font-industrial token). Its condensed caps let the full
-                            // 17-letter name render noticeably larger than the old
-                            // mixed-case Inter mark while still fitting edge-to-edge.
-                            fontFamily: 'Oswald',
-                            fontWeight: 700,
-                            // Larger reference glyphs make the closing brand mark easy to
-                            // read on laptop and phone; the canvas fitting logic scales it
-                            // down only when the full name needs to fit its available width.
-                            fontSize: '260px',
-                            lineHeight: '1em',
-                            letterSpacing: '-0.01em',
-                            textAlign: 'left',
-                        }, background: "#060A08", textColor: "#F7F5F0", shade: "#DDE3E8", accent: "rgba(221, 227, 232, 0.7)", reach: isPhone ? 150 : 290, handles: isPhone ? { size: 48, spread: 44, labels: false } : { size: 72, spread: 27, labels: false }, style: {
-                            minWidth: 0,
-                            minHeight: 0,
-                            width: '100%',
-                            height: 'clamp(200px, 44vw, 580px)',
-                        } }) }) })] }));
+                        }) }), ] })] }));
 }
