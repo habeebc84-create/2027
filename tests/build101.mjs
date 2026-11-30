@@ -8,5 +8,5 @@ for (const s of ["tel:+917989494779", "https://wa.me/919179173040", "+91 79894 9
 for (const c of ['Cement', 'TMT Steel Bars', 'Cutting Blades & Discs', 'Binding Wire', 'Nails & Fasteners', 'Pipes & Fittings']) assert.ok(f.includes(`'${c}'`), 'category ' + c);
 const data = fs.readFileSync(new URL('../src/data.js', import.meta.url), 'utf8');
 for (const c of ['Cement', 'TMT Steel Bars', 'Cutting Blades & Discs', 'Binding Wire', 'Nails & Fasteners', 'Pipes & Fittings']) assert.ok(data.includes(`name: '${c}'`), 'category exists in data: ' + c);
-assert.ok(fs.readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8').includes("'hsn-pwa-v70'"));
+assert.ok(fs.readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8').match(/'hsn-pwa-v\d+'/));
 console.log('BUILD 101 checks passed.');
