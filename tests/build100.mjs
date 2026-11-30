@@ -39,5 +39,5 @@ assert.ok(app.includes("'not-found'") && app.includes("case 'privacy'"));
 const drawer = fs.readFileSync(new URL('../src/components/CartDrawer.js', import.meta.url), 'utf8');
 assert.ok(!drawer.includes('children: "FREE (Kalikiri Zone)"'), 'drawer must not promise free delivery');
 const sw = fs.readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
-assert.ok(sw.includes("'hsn-pwa-v68'"));
+assert.ok(sw.includes("'hsn-pwa-v69'"));
 console.log('BUILD 100 checks passed.');
