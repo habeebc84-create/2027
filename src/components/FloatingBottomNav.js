@@ -1,8 +1,12 @@
 import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Home as HomeIcon, Package, Wrench, Images, MessageCircle, PackageCheck } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import GlassTabBar from './GlassTabBar';
+// BUILD 107: phones (under 640px, the site's sm breakpoint) get the WebGL
+// liquid-glass tab bar; tablets keep this dock exactly as before.
+const PHONE_QUERY = '(max-width: 639.98px)';
 const navItems = [
     { label: 'Home', page: 'home' },
     { label: 'Products', page: 'products' },
@@ -39,6 +43,13 @@ export default function FloatingBottomNav({ visible }) {
     const shouldReduceMotion = useReducedMotion();
     const animate = !shouldReduceMotion;
     const [activation, setActivation] = useState({ page: currentPage, count: 0 });
+    const [isPhone, setIsPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia(PHONE_QUERY).matches);
+    useEffect(() => {
+        const mq = window.matchMedia(PHONE_QUERY);
+        const update = () => setIsPhone(mq.matches);
+        mq.addEventListener('change', update);
+        return () => mq.removeEventListener('change', update);
+    }, []);
     const handleNavigate = (page) => {
         // Re-tapping the current section replays its icon gesture too.
         setActivation((prev) => ({ page, count: prev.count + 1 }));
@@ -46,14 +57,14 @@ export default function FloatingBottomNav({ visible }) {
     };
     return (_jsx(motion.nav, { style: {
             position: 'fixed',
-            bottom: 'calc(env(safe-area-inset-bottom, 0px) + 14px)',
+            bottom: isPhone ? 'calc(env(safe-area-inset-bottom, 0px) + 10px)' : 'calc(env(safe-area-inset-bottom, 0px) + 14px)',
             left: 0,
             right: 0,
             display: 'flex',
             justifyContent: 'center',
             zIndex: 60,
             pointerEvents: 'none',
-        }, animate: visible ? { opacity: 1, y: 0 } : { opacity: 0, y: animate ? 12 : 0 }, transition: { duration: animate ? 0.32 : 0, ease: 'easeOut' }, "aria-label": "Primary navigation", "aria-hidden": !visible, inert: !visible, children: _jsxs("div", { className: "dock-glass relative rounded-full w-[calc(100vw-16px)] sm:w-auto p-1.5 border border-gunmetal", style: {
+        }, animate: visible ? { opacity: 1, y: 0 } : { opacity: 0, y: animate ? 12 : 0 }, transition: { duration: animate ? 0.32 : 0, ease: 'easeOut' }, "aria-label": "Primary navigation", "aria-hidden": !visible, inert: !visible, children: isPhone ? _jsx("div", { className: "gtb-shell", style: { pointerEvents: visible ? 'auto' : 'none' }, children: _jsx(GlassTabBar, { currentPage: currentPage, onNavigate: handleNavigate, reduceMotion: !!shouldReduceMotion }) }) : _jsxs("div", { className: "dock-glass relative rounded-full w-[calc(100vw-16px)] sm:w-auto p-1.5 border border-gunmetal", style: {
                 pointerEvents: visible ? 'auto' : 'none',
                 maxWidth: 'calc(100vw - 16px)',
                 background: 'linear-gradient(180deg, var(--color-charcoal), var(--color-ink-soft))',

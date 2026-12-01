@@ -2505,3 +2505,62 @@ html.theme-fade .bg-obsidian {
    opaque block over the ambient mesh, so it steps aside there. */
 html[data-theme="steel"] .home-hero > .absolute.inset-0.z-0,
 html[data-theme="champagne"] .home-hero > .absolute.inset-0.z-0 { opacity: 0; }
+
+/* ============================================================
+   BUILD 107: phone-only liquid-glass tab bar (GlassTabBar.js).
+   The bar stays dark glass in every theme. Tablet/desktop untouched.
+   ============================================================ */
+.gtb-shell { width: calc(100vw - 16px); max-width: 480px; }
+.gtb { position: relative; width: 100%; font-family: inherit; }
+.gtb-backdrop {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 58px; border-radius: 999px;
+  background: rgba(4, 4, 6, 0.42);
+  backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.7), 0 8px 18px -10px rgba(0, 0, 0, 0.5);
+}
+.gtb-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.gtb-tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 58px; display: flex; }
+.gtb-tab {
+  position: relative; flex: 1 1 0; min-width: 0; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; border: 0; border-radius: 999px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.gtb-tab:focus-visible { outline: 2px solid #FFFFFF; outline-offset: -4px; }
+.gtb-icon {
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(255, 255, 255, 0.62); will-change: transform;
+  transition: color .2s ease;
+}
+.gtb-tab:not(.is-active):active .gtb-icon > span { transform: scale(0.9); }
+.gtb-icon > span { display: flex; transition: transform .12s ease; }
+.gtb-label {
+  position: absolute; left: 0; right: 0; bottom: 7px; text-align: center;
+  font-size: 10.5px; font-weight: 600; letter-spacing: .01em; line-height: 1; white-space: nowrap;
+  color: #FFFFFF; pointer-events: none;
+  animation: gtb-label-in 420ms ease-out both; animation-delay: var(--gtb-delay, 0ms);
+}
+@keyframes gtb-label-in {
+  from { opacity: 0; filter: blur(6px); transform: translateY(-4px); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
+/* New icon's strokes erase and redraw as the bead lands. */
+.gtb-draw svg * { stroke-dasharray: 90; stroke-dashoffset: 0; animation: gtb-draw 560ms ease-out both; animation-delay: var(--gtb-delay, 0ms); }
+@keyframes gtb-draw { from { stroke-dashoffset: 90; } to { stroke-dashoffset: 0; } }
+/* CSS fallback (no WebGL / context lost): same layout, glass bead in CSS. */
+.gtb-css .gtb-backdrop { background: rgba(4, 4, 6, 0.86); border: 1px solid rgba(255, 255, 255, 0.14); }
+.gtb-css-bead {
+  position: absolute; top: 4px; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%;
+  left: calc((var(--gtb-i) + 0.5) * 100% / 6);
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.32), rgba(255,255,255,0) 42%),
+              radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--gtb-col) 70%, transparent), rgba(4,4,6,.95) 72%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 0 22px -4px var(--gtb-col);
+  transition: left 480ms cubic-bezier(.3, 1.35, .5, 1);
+}
+.gtb-css .gtb-icon { transition: transform 380ms cubic-bezier(.3, 1.35, .5, 1), color .2s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .gtb-label, .gtb-draw svg * { animation: none !important; }
+  .gtb-css-bead, .gtb-css .gtb-icon, .gtb-icon > span { transition: none !important; }
+}
+.gtb-still .gtb-label, .gtb-still .gtb-draw svg * { animation: none !important; }
