@@ -2068,9 +2068,28 @@ svg {
 .hsn-footer-navlink:hover .hsn-footer-arrow { opacity: 1; transform: translate(0, 0); }
 .hsn-footer :focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 3px; }
 .hsn-footer-watermark { pointer-events: none; user-select: none; margin-bottom: -0.35rem; }
+.hsn-footer-watermark { color: var(--hf-ink); }
 .hsn-footer-watermark text {
-  font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 92px;
-  fill: var(--hf-faint);
+  font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 150px;
+}
+/* BUILD 106: bigger, clearer name with a slow light sweep, and it rises in
+   as the footer scrolls into view. */
+.hsn-footer-watermark .hsn-wm-base { fill: currentColor; fill-opacity: 0.13; }
+.hsn-footer-watermark svg { transform-origin: 50% 100%; }
+@supports (animation-timeline: view()) {
+  .hsn-footer-watermark svg {
+    animation: hsn-wm-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 100%;
+  }
+}
+@keyframes hsn-wm-rise {
+  from { opacity: 0; transform: translateY(40px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hsn-footer-watermark .hsn-wm-sheen { display: none; }
+  .hsn-footer-watermark svg { animation: none !important; transform: none !important; opacity: 1 !important; }
 }
 .hsn-footer-bottom { border-top: 1px solid var(--hf-line); }
 .hsn-footer-panel ::selection { background: var(--hf-ink); color: #fff; }
