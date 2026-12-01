@@ -2040,27 +2040,27 @@ svg {
 }
 .hsn-footer-muted { color: var(--hf-muted); }
 .hsn-footer-strong { color: var(--hf-ink); font-weight: 600; }
-.hsn-footer-brand { display: inline-flex; align-items: center; gap: 14px; min-height: 48px; text-align: left; border-radius: 16px; }
+.hsn-footer-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-align: left; border-radius: 16px; }
 .hsn-footer-brand-name {
   font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 0.03em;
-  font-size: 1.375rem; font-weight: 700; color: var(--hf-ink); line-height: 1.1;
+  font-size: 1.125rem; font-weight: 700; color: var(--hf-ink); line-height: 1.1;
 }
 .hsn-footer h2.hsn-footer-heading {
   font-family: inherit; text-transform: none; letter-spacing: -0.01em;
-  font-size: 1.0625rem; font-weight: 700; color: var(--hf-ink);
+  font-size: 0.875rem; font-weight: 700; color: var(--hf-ink);
 }
 .hsn-footer-icon {
-  flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px;
+  flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px;
   display: inline-flex; align-items: center; justify-content: center;
   color: var(--hf-ink); background: #fff; border: 1px solid var(--hf-line);
 }
 .hsn-footer-link { transition: color .2s ease, opacity .2s ease; border-radius: 6px; }
 .hsn-footer-link:hover { color: var(--hf-ink); opacity: .75; }
-.hsn-footer-legal { color: var(--hf-muted); font-weight: 500; min-height: 44px; display: inline-flex; align-items: center; }
+.hsn-footer-legal { color: var(--hf-muted); font-weight: 500; min-height: 40px; display: inline-flex; align-items: center; }
 .hsn-footer-legal:hover { color: var(--hf-ink); opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
 .hsn-footer-navlink {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; text-align: left;
-  font-size: 15px; color: var(--hf-muted); border-radius: 6px;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 30px; text-align: left;
+  font-size: 13px; color: var(--hf-muted); border-radius: 6px;
   transition: color .2s ease, transform .2s ease;
 }
 .hsn-footer-arrow { width: 14px; height: 14px; opacity: 0; transform: translate(-4px, 4px); transition: opacity .2s ease, transform .2s ease; }
@@ -2096,7 +2096,7 @@ svg {
 /* Phone/tablet: keep the last line clear of the floating bottom dock. */
 @media (max-width: 1023px) {
   .hsn-footer-panel { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
-  .hsn-footer-navlink { min-height: 44px; }
+  .hsn-footer-navlink { min-height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hsn-footer-navlink, .hsn-footer-arrow, .hsn-footer-link { transition: none; }
