@@ -2,6 +2,7 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { MapPin, Phone as PhoneIcon, Clock, ShieldCheck, ArrowUpRight } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { bustedImageSrc } from '../lib/images';
+import ThemeSwitch from './ThemeSwitch';
 // BUILD 101: premium light footer (rounded white panel, dotted grid, three
 // columns, oversized faint HSN watermark), modelled on the Future Rocket
 // reference Habeeb sent. Only this component and the .hsn-footer styles in
@@ -58,7 +59,7 @@ export default function Footer() {
                         // Bottom bar
                         _jsxs("div", { className: "hsn-footer-bottom relative flex flex-col-reverse md:flex-row md:items-center md:justify-between gap-3 md:gap-6 py-6 text-[13px]", children: [
                                 _jsxs("p", { className: "hsn-footer-muted text-center md:text-left", children: ["\u00A9 ", new Date().getFullYear(), " HSN CEMENT & STEEL. All Rights Reserved. Kalikiri, AP."] }),
-                                _jsxs("div", { className: "flex items-center justify-center gap-6", children: [_jsx("button", { type: "button", onClick: () => go('terms'), className: "hsn-footer-link hsn-footer-legal", children: "Terms & Conditions" }), _jsx("button", { type: "button", onClick: () => go('privacy'), className: "hsn-footer-link hsn-footer-legal", children: "Privacy Policy" })] })
+                                _jsxs("div", { className: "flex flex-wrap items-center justify-center gap-x-6 gap-y-2", children: [_jsx(ThemeSwitch, { className: "hsn-footer-ts" }), _jsx("button", { type: "button", onClick: () => go('terms'), className: "hsn-footer-link hsn-footer-legal", children: "Terms & Conditions" }), _jsx("button", { type: "button", onClick: () => go('privacy'), className: "hsn-footer-link hsn-footer-legal", children: "Privacy Policy" })] })
                             ] })
                     ] })
             ] }) }));
