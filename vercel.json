@@ -4,7 +4,11 @@
   "framework": "vite",
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/(splash|products|product|services|gallery|contact|checkout|terms|privacy|track-order|order-success|manage-portal-9f3a){/}?",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/(product|track-order|order-success)/([^/]+){/}?",
       "destination": "/index.html"
     }
   ],

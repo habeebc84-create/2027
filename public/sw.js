@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hsn-pwa-v76';
+const CACHE_NAME = 'hsn-pwa-v77';
 const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/theme-init.js', '/windows-h-logo.png', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-192.png', '/icons/icon-maskable-512.png', '/icons/apple-touch-icon.png', '/icons/favicon-32.png'];
 
 self.addEventListener('install', (event) => {
@@ -30,8 +30,12 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy));
+          // Only a successful app shell may replace the offline fallback.
+          // A server-rendered 404 is a separate document, not a shell.
+          if (response.ok && (url.pathname === '/' || url.pathname === '/index.html')) {
+            const copy = response.clone();
+            event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy)).catch(() => {}));
+          }
           return response;
         })
         .catch(() => caches.match('/index.html'))
