@@ -8,9 +8,9 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/generate-page-heads.mjs",
     "lint": "oxlint",
-    "test": "node tests/invoice.mjs && node tests/orders.mjs && node tests/security.mjs && node tests/seo-a11y.mjs && node tests/build100.mjs && node tests/build101.mjs && node tests/build104.mjs && node tests/build107.mjs",
+    "test": "node tests/invoice.mjs && node tests/orders.mjs && node tests/security.mjs && node tests/seo-a11y.mjs && node tests/build100.mjs && node tests/build101.mjs && node tests/build104.mjs && node tests/build107.mjs && node tests/not-found.mjs && node tests/seo-metadata.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -28,6 +28,7 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^6.1.0",
     "oxlint": "^1.79.0",
-    "vite": "^8.2.2"
+    "vite": "^8.2.2",
+    "wrangler": "4.171.1"
   }
 }

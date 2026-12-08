@@ -1,0 +1,113 @@
+:root {
+  color-scheme: dark;
+  --page: #08090b;
+  --panel: #151619;
+  --text: #f7f5f0;
+  --muted: #c5cad1;
+  --edge: #6f7885;
+  --accent: #d9e2eb;
+  --button-ink: #111318;
+}
+
+:root[data-theme="steel"] {
+  color-scheme: light;
+  --page: #e5eff5;
+  --panel: #f6fbff;
+  --text: #152a39;
+  --muted: #3c5262;
+  --edge: #617988;
+  --accent: #25465c;
+  --button-ink: #fff;
+}
+
+:root[data-theme="champagne"] {
+  color-scheme: light;
+  --page: #f5ebe5;
+  --panel: #fffaf7;
+  --text: #33231c;
+  --muted: #644d42;
+  --edge: #886c5e;
+  --accent: #714334;
+  --button-ink: #fff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  padding: clamp(1rem, 4vw, 3rem);
+  background: var(--page);
+  color: var(--text);
+  font: 1rem/1.6 system-ui, sans-serif;
+}
+
+.missing {
+  width: min(100%, 45rem);
+  padding: clamp(1.35rem, 5vw, 3.75rem);
+  border: 1px solid var(--edge);
+  border-top: .3rem solid var(--accent);
+  border-radius: 1.5rem;
+  background: var(--panel);
+}
+
+.missing__brand {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font-weight: 750;
+}
+
+.missing__brand img { object-fit: contain; }
+
+.missing__code {
+  margin: 2rem 0 .75rem;
+  font-size: clamp(5rem, 16vw, 9rem);
+  font-weight: 900;
+  letter-spacing: -.08em;
+  line-height: .85;
+  color: var(--accent);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  line-height: 1.15;
+}
+
+.missing__description {
+  max-width: 42ch;
+  margin: .9rem 0 1.5rem;
+  color: var(--muted);
+}
+
+nav { display: flex; flex-wrap: wrap; gap: .6rem; }
+
+nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .55rem .9rem;
+  border: 1px solid var(--edge);
+  border-radius: .65rem;
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+nav a:hover { text-decoration: underline; }
+nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+nav .missing__primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--button-ink);
+}
+
+@media (max-width: 28rem) {
+  nav a { width: 100%; }
+}

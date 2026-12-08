@@ -35,6 +35,7 @@ import LaunchingSoon from './components/LaunchingSoon';
 import Maintenance from './components/Maintenance';
 import { isLaunchPending, parseLaunchTime } from './lib/launch';
 import ThemeAmbient from './components/ThemeAmbient';
+import { getPageSeo } from './lib/seo';
 function getPageFromPath(path, isAdmin) {
     // Normalise scanner-app quirks: trailing slashes and URL-encoded IDs.
     const clean = path.replace(/\/+$/, '');
@@ -56,7 +57,7 @@ function getPageFromPath(path, isAdmin) {
         '/': 'home', '/splash': 'splash', '/products': 'products', '/services': 'services',
         '/gallery': 'gallery', '/contact': 'contact',
         '/checkout': 'checkout', '/terms': 'terms', '/privacy': 'privacy', '/track-order': 'order-tracking',
-        // setPage('product-detail') / ('order-success') without an id leave a bare path; reloads land somewhere sensible.
+        // Older bare links still have sensible destinations.
         '/product': 'products', '/order-success': 'home',
     };
     // BUILD 100: unknown paths (/about, /offers, /cart, typos) get a real
@@ -110,7 +111,7 @@ class PageErrorBoundary extends React.Component {
     }
 }
 function AppContent() {
-    const { currentPage, splashDismissed, isAdmin, setPage, setSelectedProductId, setProductCategoryFilter, trackingOrderId, dismissSplash, launchingSoon, setLaunchingSoon, launchDateTime, maintenanceMode, setMaintenanceMode, maintenanceMessage, cloudSynced } = useApp();
+    const { currentPage, splashDismissed, isAdmin, setPage, setSelectedProductId, setProductCategoryFilter, trackingOrderId, dismissSplash, launchingSoon, setLaunchingSoon, launchDateTime, maintenanceMode, setMaintenanceMode, maintenanceMessage, cloudSynced, products, selectedProductId } = useApp();
     const [cartOpen, setCartOpen] = useState(false);
     const [globalError, setGlobalError] = useState(null);
     useEffect(() => {
@@ -126,43 +127,33 @@ function AppContent() {
         if (currentPage === 'admin' || currentPage === 'admin-login') return;
         trackVisit(currentPage);
     }, [currentPage]);
-    // BUILD 97 SEO/a11y: every page used the same <title> and a canonical
-    // link pointing at the home page, which tells search engines that
-    // /products, /services etc. are duplicates of Home. Give each public page
-    // its own title + canonical; private/order pages keep the home canonical
-    // and are never listed in the sitemap.
+    // Keep the head correct when visitors navigate without a full reload.
+    const seoProduct = currentPage === 'product-detail' ? products.find(p => p.id === selectedProductId) : undefined;
     useEffect(() => {
-        const SITE = 'HSN CEMENT & STEEL';
-        const ORIGIN = 'https://hsncementandsteel-sigma.vercel.app';
-        const titles = {
-            home: SITE, splash: SITE, products: 'Products | ' + SITE, 'product-detail': 'Product | ' + SITE,
-            services: 'Services | ' + SITE, gallery: 'Gallery | ' + SITE, contact: 'Contact | ' + SITE,
-            checkout: 'Checkout | ' + SITE, terms: 'Terms & Conditions | ' + SITE,
-            privacy: 'Privacy Policy | ' + SITE, 'not-found': 'Page not found | ' + SITE,
-            'order-tracking': 'Track Order | ' + SITE, 'order-success': 'Order Placed | ' + SITE,
-            admin: 'Admin | ' + SITE, 'admin-login': 'Admin | ' + SITE,
-        };
-        document.title = titles[currentPage] || SITE;
-        const publicPaths = { products: '/products', services: '/services', gallery: '/gallery', contact: '/contact', terms: '/terms', privacy: '/privacy' };
-        let href = ORIGIN + '/';
-        if (publicPaths[currentPage]) href = ORIGIN + publicPaths[currentPage];
-        else if (currentPage === 'product-detail' && /^\/product\/[^/]+\/?$/.test(window.location.pathname))
-            href = ORIGIN + window.location.pathname.replace(/\/+$/, '');
-        const link = document.querySelector('link[rel="canonical"]');
-        if (link) link.setAttribute('href', href);
-        // BUILD 100: the SPA rewrite answers unknown URLs with 200, so the
-        // 404 view tells crawlers not to index it (soft-404 guard).
-        let robots = document.querySelector('meta[name="robots"][data-hsn-404]');
-        if (currentPage === 'not-found') {
-            if (!robots) {
-                robots = document.createElement('meta');
-                robots.setAttribute('name', 'robots');
-                robots.setAttribute('data-hsn-404', '1');
-                document.head.appendChild(robots);
+        const { title, description, canonical, robots } = getPageSeo(currentPage, { product: seoProduct, productMissing: cloudSynced && !!selectedProductId });
+        document.title = title;
+        const update = (tag, key, name, attr, value) => {
+            let element = document.head.querySelector(tag + '[' + key + '="' + name + '"]');
+            if (!value) {
+                element?.remove();
+                return;
             }
-            robots.setAttribute('content', 'noindex');
-        } else if (robots) robots.remove();
-    }, [currentPage]);
+            if (!element) {
+                element = document.createElement(tag);
+                element.setAttribute(key, name);
+                document.head.appendChild(element);
+            }
+            element.setAttribute(attr, value);
+        };
+        update('link', 'rel', 'canonical', 'href', canonical);
+        update('meta', 'name', 'description', 'content', description);
+        update('meta', 'name', 'robots', 'content', robots);
+        update('meta', 'property', 'og:title', 'content', title);
+        update('meta', 'property', 'og:description', 'content', description);
+        update('meta', 'property', 'og:url', 'content', canonical);
+        update('meta', 'name', 'twitter:title', 'content', title);
+        update('meta', 'name', 'twitter:description', 'content', description);
+    }, [currentPage, seoProduct, selectedProductId, cloudSynced]);
     const [successOrderId, setSuccessOrderId] = useState(null);
     useEffect(() => {
         const params = new URLSearchParams(window.location.search);
@@ -191,7 +182,7 @@ function AppContent() {
         if (result.page === 'product-detail') {
             const productId = productIdFromPath(path);
             setSelectedProductId(productId);
-            setPage('product-detail');
+            setPage('product-detail', productId, false);
         }
         else if (result.page === 'order-success' && result.orderId) {
             dismissSplash(); // QR scans land straight on the order page
@@ -214,7 +205,7 @@ function AppContent() {
             if (result.page === 'product-detail') {
                 const productId = productIdFromPath(path);
                 setSelectedProductId(productId);
-                setPage('product-detail');
+                setPage('product-detail', productId, false);
             }
             else if (result.page === 'order-success' && result.orderId) {
                 setSuccessOrderId(result.orderId);
@@ -282,7 +273,7 @@ function AppContent() {
     const renderPage = () => {
         switch (currentPage) {
             case 'splash': return _jsx(Splash, {});
-            case 'welcome-gate': return _jsx(WelcomeGate, { onContinue: () => setPage('home'), onNavigate: (page) => setPage(page), onShopCategory: (cat) => { setProductCategoryFilter(cat || 'All'); setPage('products'); }, onOpenProduct: (id) => { setSelectedProductId(id); setPage('product-detail'); window.history.replaceState({}, '', '/product/' + encodeURIComponent(id)); } });
+            case 'welcome-gate': return _jsx(WelcomeGate, { onContinue: () => setPage('home'), onNavigate: (page) => setPage(page), onShopCategory: (cat) => { setProductCategoryFilter(cat || 'All'); setPage('products'); }, onOpenProduct: (id) => { setSelectedProductId(id); setPage('product-detail', id); } });
             case 'home': return _jsx(Home, {});
             case 'products': return _jsx(Products, {});
             case 'product-detail': return _jsx(ProductDetail, { onCartClick: () => setCartOpen(true) });
