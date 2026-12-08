@@ -524,7 +524,7 @@ export function AppProvider({ children }) {
     useEffect(() => { save('hsn_terms', termsContent); }, [termsContent]);
     useEffect(() => { save('hsn_settings', siteSettings); }, [siteSettings]);
     useEffect(() => { save('hsn_customers', customers); }, [customers]);
-    const setPage = useCallback((page, orderId) => {
+    const setPage = useCallback((page, orderId, syncUrl = true) => {
         setCurrentPage(page);
         if (page === 'order-tracking')
             setTrackingOrderId(orderId);
@@ -540,8 +540,8 @@ export function AppProvider({ children }) {
             return;
         }
         // Deep-linkable pages keep their id in the URL (QR codes link to /track-order/<orderId>).
-        const path = rm[page] + ((page === 'order-tracking' || page === 'order-success') && orderId ? `/${orderId}` : '');
-        if (window.location.pathname !== path)
+        const path = rm[page] + ((page === 'order-tracking' || page === 'order-success' || page === 'product-detail') && orderId ? `/${encodeURIComponent(orderId)}` : '');
+        if (syncUrl && window.location.pathname !== path)
             window.history.pushState({}, '', path);
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }, []);

@@ -4,12 +4,36 @@
   "framework": "vite",
   "rewrites": [
     {
-      "source": "/(splash|products|product|services|gallery|contact|checkout|terms|privacy|track-order|order-success|manage-portal-9f3a){/}?",
-      "destination": "/index.html"
+      "source": "/:page(products|services|gallery|contact|terms|privacy){/}?",
+      "destination": "/_seo/:page.html"
     },
     {
-      "source": "/(product|track-order|order-success)/([^/]+){/}?",
-      "destination": "/index.html"
+      "source": "/(product){/}?",
+      "destination": "/_seo/products.html"
+    },
+    {
+      "source": "/product/([^/]+){/}?",
+      "destination": "/_seo/product-detail.html"
+    },
+    {
+      "source": "/splash{/}?",
+      "destination": "/_seo/splash.html"
+    },
+    {
+      "source": "/checkout{/}?",
+      "destination": "/_seo/checkout.html"
+    },
+    {
+      "source": "/track-order{/([^/]+)}?{/}?",
+      "destination": "/_seo/order-tracking.html"
+    },
+    {
+      "source": "/order-success{/([^/]+)}?{/}?",
+      "destination": "/_seo/order-success.html"
+    },
+    {
+      "source": "/manage-portal-9f3a{/}?",
+      "destination": "/_seo/admin-login.html"
     }
   ],
   "headers": [
@@ -83,7 +107,7 @@
       ]
     },
     {
-      "source": "/manage-portal-9f3a",
+      "source": "/manage-portal-9f3a{/}?",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -92,6 +116,30 @@
         {
           "key": "Cache-Control",
           "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/(checkout|track-order|order-success){/([^/]+)}?{/}?",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "query",
+          "key": "track"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     }

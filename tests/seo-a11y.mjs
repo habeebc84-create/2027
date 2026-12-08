@@ -19,7 +19,7 @@ const products = fs.readFileSync(new URL('../src/pages/Products.js', import.meta
 assert.ok(products.includes('"aria-label": "Search products and brands"'));
 
 const app = fs.readFileSync(new URL('../src/App.js', import.meta.url), 'utf8');
-assert.ok(app.includes("link[rel=\"canonical\"]") && app.includes('document.title'), 'per-page title/canonical missing');
+assert.ok(app.includes("update('link', 'rel', 'canonical'") && app.includes('document.title'), 'per-page title/canonical missing');
 
 // Rate limiter still limits, and survives many distinct IPs.
 const req = (ip) => ({ headers: { 'x-forwarded-for': ip } });

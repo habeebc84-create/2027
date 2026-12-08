@@ -12,8 +12,8 @@ for (const href of ['/', '/products', '/contact']) assert.ok(html.includes(`href
 for (const theme of ['steel', 'champagne']) assert.ok(css.includes(`[data-theme="${theme}"]`));
 
 const routes = rewrites.map(({ source, destination }) => {
-    assert.equal(destination, '/index.html');
-    return new RegExp('^' + source.replace('{/}?', '/?') + '$');
+    assert.ok(destination.startsWith('/_seo/'));
+    return new RegExp('^' + source.replace(':page', '').replace('{/([^/]+)}?', '(?:/([^/]+))?').replace('{/}?', '/?') + '$');
 });
 const appRoutes = read('src/App.js').split('const routeMap = {')[1].split('};')[0];
 const pages = [...appRoutes.matchAll(/'\/(.*?)':/g)].map(([, path]) => path).filter(Boolean);
